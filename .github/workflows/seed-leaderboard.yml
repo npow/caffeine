@@ -20,7 +20,7 @@ jobs:
 
           submissions = [
               {"name": path.parent.name, "path": str(path)}
-              for path in sorted(Path("submissions").glob("*/submission.py"))
+              for path in sorted(Path("submissions").glob("cm_mps_*/submission.py"))
           ]
           print(f"submissions={json.dumps(submissions)}")
           PY
