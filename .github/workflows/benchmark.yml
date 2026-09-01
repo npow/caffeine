@@ -65,24 +65,28 @@ jobs:
 
       - name: Run benchmark
         run: |
-          uv run python run_eval.py --require-arm64 --submission "$SUBMISSION" --results-json artifacts/result.json
+          uv run python run_eval.py --require-arm64 --track single_ar --submission "$SUBMISSION" --results-json artifacts/single_ar.json
+          uv run python run_eval.py --require-arm64 --track mqar --submission "$SUBMISSION" --results-json artifacts/mqar.json
 
       - name: Summarize
         if: always()
         run: |
-          if [ -f artifacts/result.json ]; then
+          for result in artifacts/*.json; do
+            if [ ! -f "$result" ]; then
+              continue
+            fi
             {
-              echo '## caffeine benchmark result'
+              echo "## caffeine benchmark result: $result"
               echo
               echo '```json'
-              cat artifacts/result.json
+              cat "$result"
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
-          fi
+          done
 
       - name: Upload result
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: benchmark-result
-          path: artifacts/result.json
+          path: artifacts/*.json
